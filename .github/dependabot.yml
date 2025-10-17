@@ -1,0 +1,30 @@
+version: 2
+updates:
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore(dependencies): GITHUB-ACTIONS"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore(dependencies): NPM"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(dependencies): PIP"
+    groups:
+      test-dependencies:
+        patterns:
+          - "*"
+
+    # It uses `skore/ci/requirements/python*/.python-version` to specify the python
+    # version used to update `skore/ci/requirements/**/test-requirements.txt`
