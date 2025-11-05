@@ -15,7 +15,7 @@ from skore.utils._accessor import _check_supported_ml_task
 from skore.utils._progress_bar import progress_decorator
 
 
-class _MetricsAccessor(_BaseAccessor, DirNamesMixin):
+class _MetricsAccessor(DirNamesMixin):
     """Accessor for metrics-related operations.
 
     You can access this accessor using the `metrics` attribute.
