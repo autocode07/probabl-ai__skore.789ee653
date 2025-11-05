@@ -433,22 +433,13 @@ class RocCurveDisplay(HelpDisplayMixin, _ClassifierCurveDisplayMixin):
         if ml_task == "binary-classification":
             fpr, tpr, roc_auc = defaultdict(list), defaultdict(list), defaultdict(list)
             for y_true_i, y_pred_i in zip(y_true, y_pred):
-                fpr_i, tpr_i, _ = roc_curve(
-                    y_true_i,
-                    y_pred_i,
-                    pos_label=pos_label,
-                    drop_intermediate=drop_intermediate,
-                )
                 roc_auc_i = auc(fpr_i, tpr_i)
                 fpr[pos_label_validated].append(fpr_i)
                 tpr[pos_label_validated].append(tpr_i)
                 roc_auc[pos_label_validated].append(roc_auc_i)
         else:  # multiclass-classification
-            # OvR fashion to collect fpr, tpr, and roc_auc
-            fpr, tpr, roc_auc = defaultdict(list), defaultdict(list), defaultdict(list)
             for y_true_i, y_pred_i in zip(y_true, y_pred):
                 label_binarizer = LabelBinarizer().fit(estimator.classes_)
-                y_true_onehot_i = label_binarizer.transform(y_true_i)
                 for class_idx, class_ in enumerate(estimator.classes_):
                     fpr_class_i, tpr_class_i, _ = roc_curve(
                         y_true_onehot_i[:, class_idx],
@@ -456,7 +447,6 @@ class RocCurveDisplay(HelpDisplayMixin, _ClassifierCurveDisplayMixin):
                         pos_label=None,
                         drop_intermediate=drop_intermediate,
                     )
-                    roc_auc_class_i = auc(fpr_class_i, tpr_class_i)
 
                     fpr[class_].append(fpr_class_i)
                     tpr[class_].append(tpr_class_i)
