@@ -388,48 +388,6 @@ class _MetricsAccessor(_BaseAccessor, DirNamesMixin):
         )
 
     @available_if(
-        _check_supported_ml_task(supported_ml_tasks=["binary-classification"])
-    )
-    def brier_score(self, *, data_source="test", aggregate=None):
-        """Compute the Brier score.
-
-        Parameters
-        ----------
-        data_source : {"test", "train"}, default="test"
-            The data source to use.
-
-            - "test" : use the test set provided when creating the report.
-            - "train" : use the train set provided when creating the report.
-
-        aggregate : {"mean", "std"} or list of such str, default=None
-            Function to aggregate the scores across the cross-validation splits.
-
-        Returns
-        -------
-        pd.DataFrame
-            The Brier score.
-
-        Examples
-        --------
-        >>> from sklearn.datasets import load_breast_cancer
-        >>> from sklearn.linear_model import LogisticRegression
-        >>> from skore import CrossValidationReport
-        >>> X, y = load_breast_cancer(return_X_y=True)
-        >>> classifier = LogisticRegression(max_iter=10_000)
-        >>> report = CrossValidationReport(classifier, X=X, y=y, cv_splitter=2)
-        >>> report.metrics.brier_score()
-                        LogisticRegression
-                                Split #0  Split #1
-        Metric
-        Brier score (↘︎)         0.04...   0.04...
-        """
-        return self.report_metrics(
-            scoring=["brier_score"],
-            data_source=data_source,
-            aggregate=aggregate,
-        )
-
-    @available_if(
         _check_supported_ml_task(
             supported_ml_tasks=["binary-classification", "multiclass-classification"]
         )
@@ -804,9 +762,6 @@ class _MetricsAccessor(_BaseAccessor, DirNamesMixin):
         methods = super()._get_methods_for_help()
         return [(name, method) for name, method in methods if name != "plot"]
 
-    def _get_help_panel_title(self):
-        return "[bold cyan]Available metrics methods[/bold cyan]"
-
     def _get_help_legend(self):
         return (
             "[cyan](↗︎)[/cyan] higher is better [orange1](↘︎)[/orange1] lower is better"
@@ -985,59 +940,5 @@ class _MetricsAccessor(_BaseAccessor, DirNamesMixin):
             data_source=data_source,
             response_method=response_method,
             display_class=PrecisionRecallCurveDisplay,
-            display_kwargs=display_kwargs,
-        )
-
-    @available_if(_check_supported_ml_task(supported_ml_tasks=["regression"]))
-    def prediction_error(
-        self,
-        *,
-        data_source="test",
-        subsample=1_000,
-        random_state=None,
-    ):
-        """Plot the prediction error of a regression model.
-
-        Extra keyword arguments will be passed to matplotlib's `plot`.
-
-        Parameters
-        ----------
-        data_source : {"test", "train"}, default="test"
-            The data source to use.
-
-            - "test" : use the test set provided when creating the report.
-            - "train" : use the train set provided when creating the report.
-
-        subsample : float, int or None, default=1_000
-            Sampling the samples to be shown on the scatter plot. If `float`,
-            it should be between 0 and 1 and represents the proportion of the
-            original dataset. If `int`, it represents the number of samples
-            display on the scatter plot. If `None`, no subsampling will be
-            applied. by default, 1,000 samples or less will be displayed.
-
-        random_state : int, default=None
-            The random state to use for the subsampling.
-
-        Returns
-        -------
-        PredictionErrorDisplay
-            The prediction error display.
-
-        Examples
-        --------
-        >>> from sklearn.datasets import load_diabetes
-        >>> from sklearn.linear_model import Ridge
-        >>> from skore import CrossValidationReport
-        >>> X, y = load_diabetes(return_X_y=True)
-        >>> regressor = Ridge()
-        >>> report = CrossValidationReport(regressor, X=X, y=y, cv_splitter=2)
-        >>> display = report.metrics.prediction_error()
-        >>> display.plot(kind="actual_vs_predicted", line_kwargs={"color": "tab:red"})
-        """
-        display_kwargs = {"subsample": subsample, "random_state": random_state}
-        return self._get_display(
-            data_source=data_source,
-            response_method="predict",
-            display_class=PredictionErrorDisplay,
             display_kwargs=display_kwargs,
         )
