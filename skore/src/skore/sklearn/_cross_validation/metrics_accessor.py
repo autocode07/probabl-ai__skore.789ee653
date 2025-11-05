@@ -831,38 +831,8 @@ class _MetricsAccessor(_BaseAccessor, DirNamesMixin):
         display_class,
         display_kwargs,
     ):
-        """Get the display from the cache or compute it.
-
-        Parameters
-        ----------
-        data_source : {"test", "train"}, default="test"
-            The data source to use.
-
-            - "test" : use the test set provided when creating the report.
-            - "train" : use the train set provided when creating the report.
-
-        response_method : str
-            The response method.
-
-        display_class : class
-            The display class.
-
-        display_kwargs : dict
-            The display kwargs used by `display_class._from_predictions`.
-
-        Returns
-        -------
-        display : display_class
-            The display.
-        """
-        cache_key = (self._parent._hash, display_class.__name__)
-        cache_key += tuple(display_kwargs.values())
-        cache_key += (data_source,)
 
         progress = self._progress_info["current_progress"]
-        main_task = self._progress_info["current_task"]
-        total_estimators = len(self._parent.estimator_reports_)
-        progress.update(main_task, total=total_estimators)
 
         if cache_key in self._parent._cache:
             display = self._parent._cache[cache_key]
@@ -897,8 +867,38 @@ class _MetricsAccessor(_BaseAccessor, DirNamesMixin):
                 **display_kwargs,
             )
             self._parent._cache[cache_key] = display
+        progress.update(main_task, total=total_estimators)
+        cache_key = (self._parent._hash, display_class.__name__)
+        """Get the display from the cache or compute it.
+
+        Parameters
+        ----------
+        data_source : {"test", "train"}, default="test"
+            The data source to use.
+
+            - "test" : use the test set provided when creating the report.
+            - "train" : use the train set provided when creating the report.
+
+        response_method : str
+            The response method.
+
+        display_class : class
+            The display class.
+
+        display_kwargs : dict
+            The display kwargs used by `display_class._from_predictions`.
+
+        Returns
+        -------
+        display : display_class
+            The display.
+        """
+        total_estimators = len(self._parent.estimator_reports_)
+        main_task = self._progress_info["current_task"]
 
         return display
+        cache_key += (data_source,)
+        cache_key += tuple(display_kwargs.values())
 
     @available_if(
         _check_supported_ml_task(
