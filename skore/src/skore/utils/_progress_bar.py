@@ -56,25 +56,6 @@ def progress_decorator(description):
                 "current_task": task,
             }
             has_errored = False
-            try:
-                result = func(*args, **kwargs)
-                progress.update(
-                    task, completed=progress.tasks[task].total, refresh=True
-                )
-                return result
-            except Exception:
-                has_errored = True
-                raise
-            finally:
-                if self_obj._parent_progress is None:
-                    if not has_errored:
-                        progress.update(
-                            task, completed=progress.tasks[task].total, refresh=True
-                        )
-                    progress.stop()
-                # clean up to make object pickable
-                self_obj._parent_progress = None
-                self_obj._progress_info = None
 
         return wrapper
 
